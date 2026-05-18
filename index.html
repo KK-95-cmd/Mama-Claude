@@ -392,7 +392,439 @@
 </div>
 
 <script>
-const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
+// ---- REZEPTDATENBANK (kein API nötig) ----
+const RECIPES = [
+  {
+    name: "Rote Linsen-Dhal mit Spinat & Joghurt",
+    fish: false, protein: 38, kcal: 520,
+    ingredients: [
+      {name:"Rote Linsen", amount:"200g", category:"Hülsenfrüchte"},
+      {name:"Blattspinat", amount:"150g", category:"Gemüse"},
+      {name:"Naturjoghurt", amount:"150g", category:"Milchprodukte"},
+      {name:"Zwiebel", amount:"1 Stück", category:"Gemüse"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Ingwer", amount:"1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Kurkuma, Kreuzkümmel", amount:"je 1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Tomate", amount:"2 Stück", category:"Gemüse"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Zwiebel und Knoblauch in Öl anbraten.", "Ingwer, Kurkuma und Kreuzkümmel hinzugeben und 1 Min. rösten.", "Tomaten und Linsen dazugeben, mit Wasser bedecken und 20 Min. köcheln.", "Spinat unterrühren bis er zusammenfällt.", "Mit Joghurt und Zitrone servieren."]
+  },
+  {
+    name: "Lachsfilet auf Linsen-Spinat-Bett",
+    fish: true, protein: 48, kcal: 570,
+    ingredients: [
+      {name:"Lachsfilet", amount:"180g", category:"Fisch & Meeresfrüchte"},
+      {name:"Grüne Linsen (vorgekocht)", amount:"150g", category:"Hülsenfrüchte"},
+      {name:"Blattspinat", amount:"100g", category:"Gemüse"},
+      {name:"Crème fraîche", amount:"50g", category:"Milchprodukte"},
+      {name:"Dill", amount:"1 Bund", category:"Gemüse"},
+      {name:"Senf", amount:"1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Zitrone", amount:"1 Stück", category:"Gemüse"},
+      {name:"Olivenöl", amount:"1 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Lachs von beiden Seiten salzen und pfeffern.", "In Olivenöl 3–4 Min. pro Seite braten.", "Linsen und Spinat in einem Topf kurz schwenken.", "Senf-Dill-Sauce aus Crème fraîche, Senf und Dill rühren.", "Alles anrichten, mit Zitronensaft beträufeln."]
+  },
+  {
+    name: "Shakshuka mit Feta & geschmorter Paprika",
+    fish: false, protein: 34, kcal: 460,
+    ingredients: [
+      {name:"Eier", amount:"4 Stück", category:"Milchprodukte"},
+      {name:"Feta", amount:"100g", category:"Milchprodukte"},
+      {name:"Paprika (rot, geschmort)", amount:"2 Stück", category:"Gemüse"},
+      {name:"Cherrytomaten", amount:"300g", category:"Gemüse"},
+      {name:"Zwiebel", amount:"1 Stück", category:"Gemüse"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Oregano, Kreuzkümmel", amount:"je 1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Paprika im Ofen bei 200°C 20 Min. rösten, häuten und in Streifen schneiden.", "Zwiebel und Knoblauch in Olivenöl anbraten.", "Tomaten und Paprika dazugeben, 10 Min. schmoren.", "Mulden formen, Eier einschlagen, abdecken bis Eiweiß stockt.", "Feta darüber krümeln und servieren."]
+  },
+  {
+    name: "Forelle auf Couscous mit Zucchini & Feta",
+    fish: true, protein: 44, kcal: 510,
+    ingredients: [
+      {name:"Forellenfilet", amount:"200g", category:"Fisch & Meeresfrüchte"},
+      {name:"Couscous", amount:"100g", category:"Getreide & Beilagen"},
+      {name:"Zucchini", amount:"1 Stück", category:"Gemüse"},
+      {name:"Feta", amount:"60g", category:"Milchprodukte"},
+      {name:"Minze", amount:"1/2 Bund", category:"Gemüse"},
+      {name:"Zitrone", amount:"1 Stück", category:"Gemüse"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Couscous mit kochendem Wasser übergießen, 5 Min. quellen lassen.", "Zucchini in Scheiben anbraten.", "Forelle in Olivenöl 3 Min. pro Seite garen.", "Couscous mit Zucchini, Minze und Feta vermengen.", "Forelle obenauf legen und mit Zitrone servieren."]
+  },
+  {
+    name: "Tofu-Scramble mit Brokkoli & Edamame",
+    fish: false, protein: 41, kcal: 465,
+    ingredients: [
+      {name:"Fester Tofu", amount:"250g", category:"Hülsenfrüchte"},
+      {name:"Brokkoli", amount:"200g", category:"Gemüse"},
+      {name:"Edamame (tiefgekühlt)", amount:"100g", category:"Hülsenfrüchte"},
+      {name:"Sojasoße", amount:"2 EL", category:"Gewürze & Sonstiges"},
+      {name:"Sesamöl", amount:"1 EL", category:"Gewürze & Sonstiges"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Ingwer", amount:"1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Vollkornreis", amount:"80g", category:"Getreide & Beilagen"}
+    ],
+    steps: ["Reis nach Packungsanleitung kochen.", "Tofu zerkrümeln und in Sesamöl anbraten bis er goldbraun ist.", "Brokkoli und Edamame dazugeben.", "Knoblauch, Ingwer und Sojasoße einrühren.", "Mit Reis servieren, optional Sesam darüber."]
+  },
+  {
+    name: "Griechischer Linsen-Eintopf mit Oliven & Feta",
+    fish: false, protein: 36, kcal: 490,
+    ingredients: [
+      {name:"Braune Linsen", amount:"200g", category:"Hülsenfrüchte"},
+      {name:"Feta", amount:"80g", category:"Milchprodukte"},
+      {name:"Schwarze Oliven", amount:"50g", category:"Gewürze & Sonstiges"},
+      {name:"Karotte", amount:"2 Stück", category:"Gemüse"},
+      {name:"Sellerie", amount:"2 Stangen", category:"Gemüse"},
+      {name:"Tomaten (Dose)", amount:"400g", category:"Gemüse"},
+      {name:"Lorbeer, Thymian", amount:"je 1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Karotte und Sellerie in Olivenöl anbraten.", "Linsen, Tomaten und Brühe dazugeben.", "Mit Lorbeer und Thymian 25 Min. köcheln.", "Oliven unterrühren.", "Mit Feta servieren."]
+  },
+  {
+    name: "Thunfisch-Pasta mit Rucola & Kapern",
+    fish: true, protein: 43, kcal: 545,
+    ingredients: [
+      {name:"Thunfisch (Dose, in Wasser)", amount:"150g", category:"Fisch & Meeresfrüchte"},
+      {name:"Vollkornnudeln", amount:"100g", category:"Getreide & Beilagen"},
+      {name:"Rucola", amount:"80g", category:"Gemüse"},
+      {name:"Kapern", amount:"2 EL", category:"Gewürze & Sonstiges"},
+      {name:"Cherrytomaten", amount:"150g", category:"Gemüse"},
+      {name:"Parmesan", amount:"30g", category:"Milchprodukte"},
+      {name:"Zitrone", amount:"1 Stück", category:"Gemüse"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Nudeln al dente kochen.", "Cherrytomaten halbieren und kurz in Öl anwärmen.", "Thunfisch abtropfen lassen und grob zerteilen.", "Nudeln mit Tomaten, Thunfisch, Kapern und Rucola vermengen.", "Mit Parmesan und Zitronensaft abschmecken."]
+  },
+  {
+    name: "Eier-Fried-Rice mit Erbsen & Möhren",
+    fish: false, protein: 33, kcal: 480,
+    ingredients: [
+      {name:"Eier", amount:"3 Stück", category:"Milchprodukte"},
+      {name:"Vollkornreis (gekocht)", amount:"200g", category:"Getreide & Beilagen"},
+      {name:"Erbsen (TK)", amount:"100g", category:"Gemüse"},
+      {name:"Möhren", amount:"2 Stück", category:"Gemüse"},
+      {name:"Frühlingszwiebeln", amount:"3 Stück", category:"Gemüse"},
+      {name:"Sojasoße", amount:"3 EL", category:"Gewürze & Sonstiges"},
+      {name:"Sesamöl", amount:"1 EL", category:"Gewürze & Sonstiges"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"}
+    ],
+    steps: ["Möhren würfeln und in Sesamöl anbraten.", "Knoblauch und Frühlingszwiebeln dazugeben.", "Reis dazugeben und anrösten.", "Eier verquirlen, in der Mitte einrühren und stocken lassen.", "Erbsen und Sojasoße unterrühren."]
+  },
+  {
+    name: "Seelachs mit Brokkoli & Kartoffeln",
+    fish: true, protein: 46, kcal: 530,
+    ingredients: [
+      {name:"Seelachsfilet", amount:"200g", category:"Fisch & Meeresfrüchte"},
+      {name:"Brokkoli", amount:"250g", category:"Gemüse"},
+      {name:"Kartoffeln", amount:"200g", category:"Gemüse"},
+      {name:"Crème fraîche", amount:"60g", category:"Milchprodukte"},
+      {name:"Dill", amount:"1/2 Bund", category:"Gemüse"},
+      {name:"Zitrone", amount:"1 Stück", category:"Gemüse"},
+      {name:"Butter", amount:"1 EL", category:"Milchprodukte"}
+    ],
+    steps: ["Kartoffeln in Salzwasser 15 Min. kochen.", "Brokkoli in den letzten 5 Min. mitkochen.", "Seelachs in Butter 4 Min. pro Seite braten.", "Crème fraîche mit Dill und Zitrone verrühren.", "Alles zusammen anrichten."]
+  },
+  {
+    name: "Schwarze Bohnen Tacos mit Avocado",
+    fish: false, protein: 32, kcal: 510,
+    ingredients: [
+      {name:"Schwarze Bohnen (Dose)", amount:"240g", category:"Hülsenfrüchte"},
+      {name:"Mais (Dose)", amount:"100g", category:"Gemüse"},
+      {name:"Avocado", amount:"1 Stück", category:"Gemüse"},
+      {name:"Vollkorn-Tortillas", amount:"3 Stück", category:"Getreide & Beilagen"},
+      {name:"Joghurt", amount:"80g", category:"Milchprodukte"},
+      {name:"Limette", amount:"1 Stück", category:"Gemüse"},
+      {name:"Kreuzkümmel, Chilipulver", amount:"je 1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Koriander", amount:"1/2 Bund", category:"Gemüse"}
+    ],
+    steps: ["Bohnen mit Kreuzkümmel und Chili in Öl anbraten.", "Mais dazugeben und erwärmen.", "Avocado zu Guacamole zerdrücken, mit Limette würzen.", "Joghurt mit Koriander verrühren.", "Tortillas füllen und servieren."]
+  },
+  {
+    name: "Grüner Linsen-Salat mit Ziegenkäse & Walnüssen",
+    fish: false, protein: 35, kcal: 490,
+    ingredients: [
+      {name:"Grüne Linsen (vorgekocht)", amount:"180g", category:"Hülsenfrüchte"},
+      {name:"Ziegenfrischkäse", amount:"80g", category:"Milchprodukte"},
+      {name:"Walnüsse", amount:"30g", category:"Gewürze & Sonstiges"},
+      {name:"Rucola", amount:"60g", category:"Gemüse"},
+      {name:"Cherrytomaten", amount:"100g", category:"Gemüse"},
+      {name:"Rotweinessig", amount:"2 EL", category:"Gewürze & Sonstiges"},
+      {name:"Olivenöl", amount:"3 EL", category:"Gewürze & Sonstiges"},
+      {name:"Honig", amount:"1 TL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Walnüsse in einer Pfanne ohne Öl rösten.", "Dressing aus Essig, Öl und Honig rühren.", "Linsen mit Rucola und Tomaten vermengen.", "Ziegenfrischkäse zerbröckeln.", "Mit Walnüssen und Dressing servieren."]
+  },
+  {
+    name: "Lachs-Teriyaki mit Sesam-Brokkoli & Reis",
+    fish: true, protein: 47, kcal: 580,
+    ingredients: [
+      {name:"Lachsfilet", amount:"180g", category:"Fisch & Meeresfrüchte"},
+      {name:"Brokkoli", amount:"200g", category:"Gemüse"},
+      {name:"Jasminreis", amount:"80g", category:"Getreide & Beilagen"},
+      {name:"Sojasoße", amount:"3 EL", category:"Gewürze & Sonstiges"},
+      {name:"Honig", amount:"1 EL", category:"Gewürze & Sonstiges"},
+      {name:"Sesamöl", amount:"1 EL", category:"Gewürze & Sonstiges"},
+      {name:"Sesam", amount:"1 EL", category:"Gewürze & Sonstiges"},
+      {name:"Ingwer", amount:"1 TL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Reis kochen.", "Teriyaki-Sauce aus Sojasoße, Honig und Ingwer mischen.", "Lachs in Sesamöl anbraten, Sauce dazugeben und karamellisieren.", "Brokkoli in Sesamöl bissfest braten.", "Mit Sesam bestreuen und alles anrichten."]
+  },
+  {
+    name: "Gefüllte Zucchini mit Ricotta & Kräutern",
+    fish: false, protein: 30, kcal: 420,
+    ingredients: [
+      {name:"Zucchini", amount:"2 große", category:"Gemüse"},
+      {name:"Ricotta", amount:"200g", category:"Milchprodukte"},
+      {name:"Eier", amount:"2 Stück", category:"Milchprodukte"},
+      {name:"Parmesan", amount:"40g", category:"Milchprodukte"},
+      {name:"Basilikum, Oregano", amount:"je 1/2 Bund", category:"Gemüse"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Cherrytomaten", amount:"150g", category:"Gemüse"}
+    ],
+    steps: ["Zucchini längs halbieren und aushöhlen.", "Ricotta mit Ei, Parmesan, Knoblauch und Kräutern mischen.", "Füllung in die Zucchinihälften geben.", "Mit Tomaten in eine Auflaufform geben.", "Bei 180°C 25 Min. backen."]
+  },
+  {
+    name: "Tempeh-Bowl mit Süßkartoffel & Tahini-Dressing",
+    fish: false, protein: 37, kcal: 540,
+    ingredients: [
+      {name:"Tempeh", amount:"150g", category:"Hülsenfrüchte"},
+      {name:"Süßkartoffel", amount:"200g", category:"Gemüse"},
+      {name:"Feldsalat", amount:"60g", category:"Gemüse"},
+      {name:"Tahini", amount:"2 EL", category:"Gewürze & Sonstiges"},
+      {name:"Zitrone", amount:"1 Stück", category:"Gemüse"},
+      {name:"Knoblauch", amount:"1 Zehe", category:"Gemüse"},
+      {name:"Sojasoße", amount:"2 EL", category:"Gewürze & Sonstiges"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Süßkartoffel würfeln, mit Öl und Gewürzen bei 200°C 25 Min. backen.", "Tempeh in Scheiben schneiden und in Sojasoße marinieren, dann anbraten.", "Tahini-Dressing aus Tahini, Zitrone, Knoblauch und Wasser rühren.", "Feldsalat auf einer Bowl-Schüssel anrichten.", "Süßkartoffel und Tempeh darauf geben, Dressing drüber."]
+  },
+  {
+    name: "Ofen-Kabeljau mit Tomaten & Kapern",
+    fish: true, protein: 45, kcal: 380,
+    ingredients: [
+      {name:"Kabeljaufilet", amount:"200g", category:"Fisch & Meeresfrüchte"},
+      {name:"Cherrytomaten", amount:"200g", category:"Gemüse"},
+      {name:"Kapern", amount:"2 EL", category:"Gewürze & Sonstiges"},
+      {name:"Knoblauch", amount:"3 Zehen", category:"Gemüse"},
+      {name:"Olivenöl", amount:"3 EL", category:"Gewürze & Sonstiges"},
+      {name:"Weißbrot", amount:"2 Scheiben", category:"Getreide & Beilagen"},
+      {name:"Petersilie", amount:"1/2 Bund", category:"Gemüse"},
+      {name:"Zitrone", amount:"1 Stück", category:"Gemüse"}
+    ],
+    steps: ["Tomaten, Kapern und Knoblauch in eine Auflaufform geben.", "Kabeljau obenauf legen, mit Olivenöl beträufeln.", "Bei 180°C 20 Min. garen.", "Brot rösten und grob zerbröseln.", "Mit Petersilie und Zitrone servieren, Brotkrumen darüber."]
+  },
+  {
+    name: "Spinat-Ricotta-Gnocchi mit Tomatensauce",
+    fish: false, protein: 31, kcal: 500,
+    ingredients: [
+      {name:"Gnocchi (frisch)", amount:"300g", category:"Getreide & Beilagen"},
+      {name:"Ricotta", amount:"100g", category:"Milchprodukte"},
+      {name:"Blattspinat", amount:"150g", category:"Gemüse"},
+      {name:"Passata", amount:"300ml", category:"Gemüse"},
+      {name:"Parmesan", amount:"40g", category:"Milchprodukte"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Basilikum", amount:"1/2 Bund", category:"Gemüse"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Knoblauch in Öl anbraten, Passata dazugeben und 10 Min. köcheln.", "Spinat unterheben bis er zusammenfällt.", "Gnocchi in Salzwasser kochen bis sie aufsteigen.", "Gnocchi in die Sauce geben.", "Ricotta und Parmesan darüber, mit Basilikum servieren."]
+  },
+  {
+    name: "Makrele mit Kartoffel-Gurken-Salat",
+    fish: true, protein: 42, kcal: 490,
+    ingredients: [
+      {name:"Makrelenfilet (geräuchert)", amount:"150g", category:"Fisch & Meeresfrüchte"},
+      {name:"Kartoffeln", amount:"250g", category:"Gemüse"},
+      {name:"Gurke", amount:"1 Stück", category:"Gemüse"},
+      {name:"Naturjoghurt", amount:"100g", category:"Milchprodukte"},
+      {name:"Dill", amount:"1/2 Bund", category:"Gemüse"},
+      {name:"Meerrettich", amount:"1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Apfelessig", amount:"1 EL", category:"Gewürze & Sonstiges"},
+      {name:"Senf", amount:"1 TL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Kartoffeln in Salzwasser kochen und abkühlen lassen.", "Kartoffeln und Gurke in Scheiben schneiden.", "Dressing aus Joghurt, Dill, Meerrettich, Essig und Senf rühren.", "Kartoffeln und Gurke mit Dressing vermengen.", "Makrele grob zerpflücken und darüber geben."]
+  },
+  {
+    name: "Auberginen-Moussaka vegetarisch",
+    fish: false, protein: 34, kcal: 530,
+    ingredients: [
+      {name:"Auberginen", amount:"2 Stück", category:"Gemüse"},
+      {name:"Rote Linsen", amount:"150g", category:"Hülsenfrüchte"},
+      {name:"Tomaten (Dose)", amount:"400g", category:"Gemüse"},
+      {name:"Mozzarella", amount:"125g", category:"Milchprodukte"},
+      {name:"Zwiebel", amount:"1 Stück", category:"Gemüse"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Zimt, Oregano", amount:"je 1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Olivenöl", amount:"3 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Auberginen in Scheiben schneiden, salzen, 10 Min. ziehen lassen, dann in Öl anbraten.", "Linsen-Tomatensauce mit Zwiebel, Knoblauch, Zimt und Oregano kochen.", "Auberginen und Sauce abwechselnd in eine Auflaufform schichten.", "Mozzarella darüber verteilen.", "Bei 180°C 30 Min. backen."]
+  },
+  {
+    name: "Kürbissuppe mit Linsen & Ingwer",
+    fish: false, protein: 29, kcal: 410,
+    ingredients: [
+      {name:"Hokkaido-Kürbis", amount:"400g", category:"Gemüse"},
+      {name:"Rote Linsen", amount:"100g", category:"Hülsenfrüchte"},
+      {name:"Kokosmilch", amount:"200ml", category:"Milchprodukte"},
+      {name:"Ingwer", amount:"2 TL", category:"Gewürze & Sonstiges"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Kurkuma, Kreuzkümmel", amount:"je 1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Gemüsebrühe", amount:"500ml", category:"Gewürze & Sonstiges"},
+      {name:"Vollkornbrot", amount:"2 Scheiben", category:"Getreide & Beilagen"}
+    ],
+    steps: ["Kürbis würfeln und mit Knoblauch und Ingwer anbraten.", "Linsen, Brühe und Gewürze dazugeben, 20 Min. köcheln.", "Kokosmilch einrühren.", "Alles pürieren.", "Mit Brot servieren."]
+  },
+  {
+    name: "Omelett mit Feta, Spinat & Vollkornbrot",
+    fish: false, protein: 36, kcal: 420,
+    ingredients: [
+      {name:"Eier", amount:"4 Stück", category:"Milchprodukte"},
+      {name:"Feta", amount:"80g", category:"Milchprodukte"},
+      {name:"Blattspinat", amount:"100g", category:"Gemüse"},
+      {name:"Frühlingszwiebeln", amount:"3 Stück", category:"Gemüse"},
+      {name:"Vollkornbrot", amount:"2 Scheiben", category:"Getreide & Beilagen"},
+      {name:"Butter", amount:"1 EL", category:"Milchprodukte"},
+      {name:"Oregano", amount:"1 TL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Eier verquirlen, salzen und pfeffern.", "Spinat und Frühlingszwiebeln in Butter kurz andünsten.", "Eimasse darüber gießen, stocken lassen.", "Feta und Oregano darüber streuen.", "Zusammenklappen und mit Vollkornbrot servieren."]
+  },
+  {
+    name: "Spaghetti mit Linsen-Bolognese",
+    fish: false, protein: 38, kcal: 560,
+    ingredients: [
+      {name:"Vollkornspaghetti", amount:"100g", category:"Getreide & Beilagen"},
+      {name:"Braune Linsen", amount:"150g", category:"Hülsenfrüchte"},
+      {name:"Tomaten (Dose)", amount:"400g", category:"Gemüse"},
+      {name:"Möhren", amount:"2 Stück", category:"Gemüse"},
+      {name:"Sellerie", amount:"2 Stangen", category:"Gemüse"},
+      {name:"Zwiebel", amount:"1 Stück", category:"Gemüse"},
+      {name:"Parmesan", amount:"30g", category:"Milchprodukte"},
+      {name:"Olivenöl, Lorbeer, Oregano", amount:"nach Bedarf", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Möhren, Sellerie und Zwiebel fein würfeln und anbraten.", "Linsen und Tomaten dazugeben, 25 Min. köcheln.", "Pasta al dente kochen.", "Bolognese abschmecken.", "Mit Pasta und Parmesan servieren."]
+  },
+  {
+    name: "Garnelen-Stir-Fry mit Pak Choi & Reis",
+    fish: true, protein: 44, kcal: 490,
+    ingredients: [
+      {name:"Garnelen (TK)", amount:"200g", category:"Fisch & Meeresfrüchte"},
+      {name:"Pak Choi", amount:"2 Köpfe", category:"Gemüse"},
+      {name:"Jasminreis", amount:"80g", category:"Getreide & Beilagen"},
+      {name:"Sojasoße", amount:"3 EL", category:"Gewürze & Sonstiges"},
+      {name:"Sesamöl", amount:"1 EL", category:"Gewürze & Sonstiges"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Ingwer", amount:"1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Frühlingszwiebeln", amount:"2 Stück", category:"Gemüse"}
+    ],
+    steps: ["Reis kochen.", "Garnelen auftauen und trocken tupfen.", "Knoblauch und Ingwer in Sesamöl kurz anbraten.", "Garnelen 2–3 Min. pro Seite braten.", "Pak Choi dazugeben, Sojasoße einrühren und servieren."]
+  },
+  {
+    name: "Halloumi-Gemüse-Pfanne mit Bulgur",
+    fish: false, protein: 33, kcal: 520,
+    ingredients: [
+      {name:"Halloumi", amount:"150g", category:"Milchprodukte"},
+      {name:"Zucchini", amount:"1 Stück", category:"Gemüse"},
+      {name:"Aubergine", amount:"1/2 Stück", category:"Gemüse"},
+      {name:"Bulgur", amount:"100g", category:"Getreide & Beilagen"},
+      {name:"Cherrytomaten", amount:"150g", category:"Gemüse"},
+      {name:"Minze, Petersilie", amount:"je 1/2 Bund", category:"Gemüse"},
+      {name:"Zitrone", amount:"1 Stück", category:"Gemüse"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Bulgur mit kochendem Wasser übergießen und quellen lassen.", "Zucchini und Aubergine würfeln, in Öl anbraten.", "Tomaten dazugeben und kurz mitbraten.", "Halloumi in Scheiben ohne Öl goldbraun braten.", "Bulgur mit Gemüse, Kräutern und Zitrone anrichten, Halloumi obenauf."]
+  },
+  {
+    name: "Rote-Bete-Bowl mit Linsen & Ziegenfrischkäse",
+    fish: false, protein: 32, kcal: 470,
+    ingredients: [
+      {name:"Rote Bete (vorgekocht)", amount:"300g", category:"Gemüse"},
+      {name:"Puy-Linsen", amount:"150g", category:"Hülsenfrüchte"},
+      {name:"Ziegenfrischkäse", amount:"80g", category:"Milchprodukte"},
+      {name:"Feldsalat", amount:"60g", category:"Gemüse"},
+      {name:"Walnüsse", amount:"30g", category:"Gewürze & Sonstiges"},
+      {name:"Balsamico-Essig", amount:"2 EL", category:"Gewürze & Sonstiges"},
+      {name:"Olivenöl", amount:"3 EL", category:"Gewürze & Sonstiges"},
+      {name:"Honig", amount:"1 TL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Linsen in Salzwasser 20 Min. kochen.", "Rote Bete in Spalten schneiden.", "Dressing aus Balsamico, Öl und Honig rühren.", "Feldsalat, Linsen und Rote Bete auf Schüsseln verteilen.", "Ziegenfrischkäse und Walnüsse darüber, Dressing drüber."]
+  },
+  {
+    name: "Süßkartoffel-Curry mit Spinat & Kokosmilch",
+    fish: false, protein: 28, kcal: 500,
+    ingredients: [
+      {name:"Süßkartoffel", amount:"300g", category:"Gemüse"},
+      {name:"Blattspinat", amount:"150g", category:"Gemüse"},
+      {name:"Kokosmilch", amount:"200ml", category:"Milchprodukte"},
+      {name:"Tomaten (Dose)", amount:"200g", category:"Gemüse"},
+      {name:"Zwiebel", amount:"1 Stück", category:"Gemüse"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Curry, Kurkuma", amount:"je 1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Basmati-Reis", amount:"80g", category:"Getreide & Beilagen"}
+    ],
+    steps: ["Süßkartoffel würfeln.", "Zwiebel und Knoblauch anbraten, Curry und Kurkuma rösten.", "Tomaten, Kokosmilch und Süßkartoffel dazugeben, 20 Min. köcheln.", "Spinat einrühren bis er zusammenfällt.", "Mit Reis servieren."]
+  },
+  {
+    name: "Miesmuscheln in Weißwein-Kräutersud",
+    fish: true, protein: 40, kcal: 380,
+    ingredients: [
+      {name:"Miesmuscheln", amount:"600g", category:"Fisch & Meeresfrüchte"},
+      {name:"Weißwein", amount:"150ml", category:"Gewürze & Sonstiges"},
+      {name:"Schalotten", amount:"3 Stück", category:"Gemüse"},
+      {name:"Knoblauch", amount:"3 Zehen", category:"Gemüse"},
+      {name:"Petersilie", amount:"1 Bund", category:"Gemüse"},
+      {name:"Butter", amount:"2 EL", category:"Milchprodukte"},
+      {name:"Vollkornbaguette", amount:"1/2 Stück", category:"Getreide & Beilagen"}
+    ],
+    steps: ["Muscheln gründlich waschen und geschlossene wegwerfen.", "Schalotten und Knoblauch in Butter anschwitzen.", "Weißwein dazugeben und aufkochen.", "Muscheln dazugeben, Deckel drauf, 5–7 Min. dämpfen.", "Geöffnete Muscheln mit Petersilie und Brot servieren."]
+  },
+  {
+    name: "Joghurt-Marinier-Tofu mit Gemüsereis",
+    fish: false, protein: 39, kcal: 480,
+    ingredients: [
+      {name:"Fester Tofu", amount:"250g", category:"Hülsenfrüchte"},
+      {name:"Naturjoghurt", amount:"100g", category:"Milchprodukte"},
+      {name:"Kurkuma, Kreuzkümmel, Koriander", amount:"je 1 TL", category:"Gewürze & Sonstiges"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Basmati-Reis", amount:"80g", category:"Getreide & Beilagen"},
+      {name:"Erbsen (TK)", amount:"100g", category:"Gemüse"},
+      {name:"Möhren", amount:"1 Stück", category:"Gemüse"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Tofu würfeln und in Joghurt mit Gewürzen und Knoblauch 30 Min. marinieren.", "Marinier-Tofu bei 200°C 20 Min. backen.", "Reis kochen, Möhren und Erbsen in den letzten 5 Min. mitkochen.", "Gemüsereis auf Teller geben.", "Gebackenen Tofu darüber anrichten."]
+  },
+  {
+    name: "Frittata mit Zucchini, Erbsen & Parmesan",
+    fish: false, protein: 34, kcal: 400,
+    ingredients: [
+      {name:"Eier", amount:"5 Stück", category:"Milchprodukte"},
+      {name:"Zucchini", amount:"1 Stück", category:"Gemüse"},
+      {name:"Erbsen (TK)", amount:"100g", category:"Gemüse"},
+      {name:"Parmesan", amount:"50g", category:"Milchprodukte"},
+      {name:"Frühlingszwiebeln", amount:"3 Stück", category:"Gemüse"},
+      {name:"Minze", amount:"1/2 Bund", category:"Gemüse"},
+      {name:"Olivenöl", amount:"2 EL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Zucchini in Scheiben und Frühlingszwiebeln in Ringe schneiden.", "In Olivenöl in einer ofenfesten Pfanne anbraten.", "Erbsen dazugeben.", "Eier mit Parmesan und Minze verquirlen, darüber gießen.", "Bei 180°C ca. 15 Min. im Ofen stocken lassen."]
+  },
+  {
+    name: "Linsen-Wraps mit Tzatziki & Röstzwiebeln",
+    fish: false, protein: 33, kcal: 490,
+    ingredients: [
+      {name:"Rote Linsen", amount:"150g", category:"Hülsenfrüchte"},
+      {name:"Vollkorn-Wraps", amount:"3 Stück", category:"Getreide & Beilagen"},
+      {name:"Gurke", amount:"1 Stück", category:"Gemüse"},
+      {name:"Joghurt", amount:"150g", category:"Milchprodukte"},
+      {name:"Knoblauch", amount:"2 Zehen", category:"Gemüse"},
+      {name:"Zwiebeln", amount:"2 Stück", category:"Gemüse"},
+      {name:"Dill, Minze", amount:"je 1/2 Bund", category:"Gemüse"},
+      {name:"Kreuzkümmel, Paprikapulver", amount:"je 1 TL", category:"Gewürze & Sonstiges"}
+    ],
+    steps: ["Linsen mit Kreuzkümmel und Paprikapulver weich kochen.", "Zwiebeln in Ringe schneiden und goldbraun anbraten.", "Gurke reiben, mit Joghurt, Knoblauch, Dill und Minze zu Tzatziki verrühren.", "Linsen auf Wraps verteilen.", "Tzatziki und Röstzwiebeln draufgeben und einrollen."]
+  }
+];
 
 let state = {
   meals: [],
@@ -459,66 +891,54 @@ async function generateWeek() {
   document.getElementById("loadingMsg").classList.remove("hidden");
   document.getElementById("mealsGrid").innerHTML = "";
 
-  const pantryList = state.pantry.join(', ') || 'keine angegeben';
-  const exclusionList = (state.exclusions || []).join(', ') || 'keine';
-  const restrictionList = (state.restrictions || []).join('; ') || 'keine';
+  // Filter out recently used meals (last 2 weeks)
+  const recentNames = (state.recentMeals || []);
+  let pool = RECIPES.filter(r => !recentNames.includes(r.name));
+  if (pool.length < 5) pool = RECIPES; // Reset if pool too small
 
-  try {
-    const prompt = `Erstelle einen vegetarischen Wochenplan (Mo–Fr) mit proteinreichen Gerichten. Fischgerichte sind erlaubt (max. 2x pro Woche).
-Vorrat zu Hause: ${pantryList}.
-VERBOTENE Zutaten – NIEMALS verwenden: ${exclusionList}.
-Einschränkungen – strikt einhalten: ${restrictionList}.
-
-Antworte NUR mit gültigem JSON, ohne Markdown-Backticks oder Erklärungen. Format:
-{
-  "meals": [
-    {
-      "name": "Gerichtname",
-      "fish": false,
-      "protein": 35,
-      "kcal": 520,
-      "ingredients": [{"name": "Linsen", "amount": "200g", "category": "Hülsenfrüchte"}],
-      "steps": ["Schritt 1", "Schritt 2", "Schritt 3"]
-    }
-  ],
-  "shopping": {
-    "Gemüse": [{"name": "Brokkoli", "amount": "500g"}],
-    "Hülsenfrüchte": [{"name": "Linsen", "amount": "400g"}],
-    "Fisch & Meeresfrüchte": [],
-    "Milchprodukte": [],
-    "Getreide & Beilagen": [],
-    "Gewürze & Sonstiges": []
+  // Shuffle pool
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-}`;
 
-    const res = await fetch(ANTHROPIC_API, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        model: "claude-sonnet-4-20250514",
-        max_tokens: 3000,
-        messages: [{role: "user", content: prompt}]
-      })
+  // Pick 5: max 2 fish
+  const selected = [];
+  let fishCount = 0;
+  for (const r of pool) {
+    if (selected.length === 5) break;
+    if (r.fish && fishCount >= 2) continue;
+    selected.push(r);
+    if (r.fish) fishCount++;
+  }
+
+  // Build shopping list
+  const shopping = {"Gemüse":[], "Hülsenfrüchte":[], "Fisch & Meeresfrüchte":[], "Milchprodukte":[], "Getreide & Beilagen":[], "Gewürze & Sonstiges":[]};
+  const seen = {};
+  selected.forEach(meal => {
+    meal.ingredients.forEach(ing => {
+      const key = ing.name.toLowerCase();
+      if (!seen[key]) {
+        seen[key] = true;
+        const cat = ing.category || "Gewürze & Sonstiges";
+        if (!shopping[cat]) shopping[cat] = [];
+        shopping[cat].push({name: ing.name, amount: ing.amount});
+      }
     });
+  });
 
-    const data = await res.json();
-    const text = data.content?.find(b => b.type === "text")?.text || "";
-    const clean = text.replace(/```json|```/g, "").trim();
-    const parsed = JSON.parse(clean);
+  state.meals = selected;
+  state.shopping = shopping;
+  state.checkedItems = [];
+  state.weekLabel = getWeekLabel();
+  state.recentMeals = [...recentNames, ...selected.map(m => m.name)].slice(-10);
+  document.getElementById("weekBadge").textContent = state.weekLabel;
+  save();
 
-    state.meals = parsed.meals;
-    state.shopping = parsed.shopping;
-    state.checkedItems = [];
-    state.weekLabel = getWeekLabel();
-    document.getElementById("weekBadge").textContent = state.weekLabel;
-    save();
-
+  setTimeout(() => {
     document.getElementById("loadingMsg").classList.add("hidden");
     renderMeals();
-  } catch(err) {
-    document.getElementById("loadingMsg").innerHTML = `<div style="color:#ef4444">Fehler beim Generieren. Bitte erneut versuchen.</div>`;
-    console.error(err);
-  }
+  }, 600);
 }
 
 // ---- RECIPE MODAL ----
