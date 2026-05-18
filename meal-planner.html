@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wochenplaner – Vegetarisch & Fisch</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4ef;
+    --card: #ffffff;
+    --accent: #2d6a4f;
+    --accent2: #52b788;
+    --warm: #e76f51;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e5e0d8;
+    --tag: #d8f3dc;
+    --tag-text: #1b4332;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    background: var(--accent);
+    color: white;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  header .subtitle { font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+  .week-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 28px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 9px 22px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  /* MEALS GRID */
+  .meals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .meal-card {
+    background: var(--card);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .meal-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .meal-card .day-label {
+    background: var(--accent);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+  }
+  .meal-card .meal-body { padding: 14px; }
+  .meal-card .meal-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .meal-card .meal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .tag {
+    background: var(--tag);
+    color: var(--tag-text);
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 8px;
+  }
+  .tag.fish { background: #dbeafe; color: #1e40af; }
+  .tag.protein { background: #fef3c7; color: #92400e; }
+  .meal-card .macro {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .meal-card .macro span { color: var(--accent); font-weight: 600; }
+
+  /* SHOPPING LIST */
+  .shop-section { margin-bottom: 28px; }
+  .shop-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .shop-section h3 .icon { font-size: 1.1rem; }
+  .shop-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  .shop-item {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+    transition: opacity 0.2s;
+    cursor: pointer;
+  }
+  .shop-item.checked {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+  .shop-item.have {
+    border-color: var(--accent2);
+    background: #f0fdf4;
+  }
+  .shop-item .checkbox {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .shop-item.checked .checkbox { background: var(--accent); border-color: var(--accent); }
+  .shop-item.checked .checkbox::after { content: '✓'; color: white; font-size: 11px; }
+  .shop-item .item-name { flex: 1; font-size: 0.88rem; font-weight: 500; }
+  .shop-item .item-qty { font-size: 0.8rem; color: var(--muted); }
+  .shop-item .at-home { font-size: 0.68rem; background: #d1fae5; color: #065f46; border-radius: 8px; padding: 1px 6px; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; align-items: center; }
+  .btn {
+    padding: 9px 20px;
+    border-radius: 9px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #245a42; }
+  .btn-outline { background: white; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-outline:hover { background: var(--tag); }
+  .btn-warm { background: var(--warm); color: white; }
+  .btn-warm:hover { background: #d4533d; }
+
+  /* PANTRY */
+  .pantry-grid {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;
+  }
+  .pantry-item {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.82rem;
+    display: flex; align-items: center; gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pantry-item.active { border-color: var(--accent2); background: #f0fdf4; color: var(--accent); }
+  .pantry-item .remove { color: #ef4444; font-size: 0.9rem; }
+
+  .pantry-add { display: flex; gap: 8px; margin-bottom: 16px; }
+  .pantry-add input {
+    flex: 1;
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .pantry-add input:focus { border-color: var(--accent2); }
+
+  /* RECIPE MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 18px;
+    max-width: 560px; width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 28px;
+    position: relative;
+  }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    color: var(--accent);
+    line-height: 1.3;
+  }
+  .modal .close {
+    position: absolute; top: 16px; right: 18px;
+    background: var(--bg); border: none; border-radius: 50%;
+    width: 30px; height: 30px; cursor: pointer;
+    font-size: 1rem; color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .recipe-section { margin-bottom: 16px; }
+  .recipe-section h4 { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .recipe-section ul { list-style: none; }
+  .recipe-section ul li { padding: 4px 0; font-size: 0.88rem; border-bottom: 1px solid var(--border); }
+  .recipe-section ul li:last-child { border: none; }
+  .recipe-steps ol { padding-left: 18px; }
+  .recipe-steps li { font-size: 0.88rem; padding: 5px 0; line-height: 1.5; }
+
+  .share-bar {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 24px;
+  }
+  .share-bar .share-url {
+    flex: 1; font-size: 0.8rem; color: var(--muted);
+    background: var(--bg); padding: 6px 10px; border-radius: 7px;
+    word-break: break-all;
+  }
+  .copied { color: var(--accent2); font-size: 0.8rem; font-weight: 600; display: none; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .hidden { display: none !important; }
+  @media (max-width: 600px) {
+    header { padding: 18px 16px; }
+    .main { padding: 20px 12px; }
+    .tabs { width: 100%; }
+    .tab { flex: 1; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🥦 Wochenplaner</h1>
+    <div class="subtitle">Vegetarisch & Fisch · Mo–Fr</div>
+  </div>
+  <div class="week-badge" id="weekBadge">KW — lädt…</div>
+</header>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('meals')">🍽 Gerichte</button>
+    <button class="tab" onclick="showTab('shopping')">🛒 Einkaufsliste</button>
+    <button class="tab" onclick="showTab('pantry')">🏠 Vorrat</button>
+  </div>
+
+  <!-- MEALS TAB -->
+  <div id="tab-meals">
+    <div class="actions">
+      <button class="btn btn-primary" onclick="generateWeek()">✨ Neue Woche generieren (KI)</button>
+      <button class="btn btn-outline" onclick="shareAll()">🔗 Teilen</button>
+    </div>
+    <div class="share-bar" id="shareBar" style="display:none">
+      <div class="share-url" id="shareUrl"></div>
+      <button class="btn btn-outline" style="white-space:nowrap" onclick="copyLink()">Kopieren</button>
+      <span class="copied" id="copiedMsg">✓ Kopiert!</span>
+    </div>
+    <div id="loadingMsg" class="hidden" style="text-align:center;padding:40px;color:var(--muted);">
+      <div style="font-size:2rem;margin-bottom:12px">🌿</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.1rem">KI sucht leckere Gerichte…</div>
+    </div>
+    <div class="meals-grid" id="mealsGrid"></div>
+  </div>
+
+  <!-- SHOPPING TAB -->
+  <div id="tab-shopping" class="hidden">
+    <h2 class="section-title">Einkaufsliste</h2>
+    <div class="actions">
+      <button class="btn btn-outline" onclick="clearChecked()">✗ Erledigte entfernen</button>
+      <button class="btn btn-warm" onclick="shareAll()">🔗 Teilen</button>
+    </div>
+    <div id="shoppingList"></div>
+  </div>
+
+  <!-- PANTRY TAB -->
+  <div id="tab-pantry" class="hidden">
+    <h2 class="section-title">Mein Vorrat</h2>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px">Was hast du gerade zu Hause? Diese Zutaten werden in der Einkaufsliste als „vorhanden" markiert.</p>
+    <div class="pantry-add">
+      <input type="text" id="pantryInput" placeholder="Zutat hinzufügen (z.B. Linsen, Eier…)" onkeydown="if(event.key==='Enter')addPantry()">
+      <button class="btn btn-primary" onclick="addPantry()">+ Hinzufügen</button>
+    </div>
+    <div class="pantry-grid" id="pantryGrid"></div>
+
+    <div style="margin-top:32px;border-top:1px solid var(--border);padding-top:24px">
+      <h2 class="section-title" style="font-size:1.2rem">⛔ Ausgeschlossene Zutaten</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px">Diese Zutaten verwendet die KI niemals in deinen Gerichten.</p>
+      <div class="pantry-add">
+        <input type="text" id="exclusionInput" placeholder="Zutat ausschließen (z.B. Nüsse, Pilze…)" onkeydown="if(event.key==='Enter')addExclusion()">
+        <button class="btn btn-warm" onclick="addExclusion()">+ Ausschließen</button>
+      </div>
+      <div class="pantry-grid" id="exclusionGrid"></div>
+    </div>
+
+    <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:24px">
+      <h2 class="section-title" style="font-size:1.2rem">⚠️ Einschränkungen</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px">Zutaten die nur auf bestimmte Art zubereitet werden dürfen.</p>
+      <div class="pantry-add">
+        <input type="text" id="restrictionInput" placeholder="z.B. Paprika nur gekocht oder geschmort" onkeydown="if(event.key==='Enter')addRestriction()">
+        <button class="btn btn-outline" onclick="addRestriction()">+ Hinzufügen</button>
+      </div>
+      <div class="pantry-grid" id="restrictionGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECIPE MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent">
+    <button class="close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const ANTHROPIC_API = "https://api.anthropic.com/v1/messages";
+
+let state = {
+  meals: [],
+  shopping: {},
+  pantry: [],
+  checkedItems: [],
+  weekLabel: "",
+  exclusions: ["Quinoa", "Kichererbsen"],
+  restrictions: ["Paprika nur gekocht oder geschmort, niemals roh"]
+};
+
+// Load from storage
+try {
+  const saved = localStorage.getItem("mealplanner_state");
+  if (saved) state = {...state, ...JSON.parse(saved)};
+} catch(e){}
+
+function save() {
+  try { localStorage.setItem("mealplanner_state", JSON.stringify(state)); } catch(e){}
+}
+
+function getWeekLabel() {
+  const now = new Date();
+  const jan1 = new Date(now.getFullYear(), 0, 1);
+  const kw = Math.ceil(((now - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+  return `KW ${kw} · ${now.getFullYear()}`;
+}
+
+document.getElementById("weekBadge").textContent = state.weekLabel || getWeekLabel();
+
+// ---- TABS ----
+function showTab(t) {
+  ['meals','shopping','pantry'].forEach(id => {
+    document.getElementById('tab-'+id).classList.toggle('hidden', id !== t);
+    document.querySelectorAll('.tab').forEach((btn,i) => {
+      const tabs = ['meals','shopping','pantry'];
+      btn.classList.toggle('active', tabs[i] === t);
+    });
+  });
+  if (t === 'shopping') renderShopping();
+  if (t === 'pantry') renderPantry();
+}
+
+// ---- MEALS ----
+function renderMeals() {
+  const grid = document.getElementById("mealsGrid");
+  const days = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag'];
+  grid.innerHTML = state.meals.map((m, i) => `
+    <div class="meal-card" onclick="showRecipe(${i})">
+      <div class="day-label">${days[i] || 'Tag '+(i+1)}</div>
+      <div class="meal-body">
+        <div class="meal-name">${m.name}</div>
+        <div class="meal-meta">
+          ${m.fish ? '<span class="tag fish">🐟 Fisch</span>' : '<span class="tag">🌿 Veg</span>'}
+          <span class="tag protein">💪 Proteinreich</span>
+        </div>
+        <div class="macro">Protein: <span>${m.protein}g</span> · Kalorien: <span>${m.kcal}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function generateWeek() {
+  document.getElementById("loadingMsg").classList.remove("hidden");
+  document.getElementById("mealsGrid").innerHTML = "";
+
+  const pantryList = state.pantry.join(', ') || 'keine angegeben';
+  const exclusionList = (state.exclusions || []).join(', ') || 'keine';
+  const restrictionList = (state.restrictions || []).join('; ') || 'keine';
+
+  try {
+    const prompt = `Erstelle einen vegetarischen Wochenplan (Mo–Fr) mit proteinreichen Gerichten. Fischgerichte sind erlaubt (max. 2x pro Woche).
+Vorrat zu Hause: ${pantryList}.
+VERBOTENE Zutaten – NIEMALS verwenden: ${exclusionList}.
+Einschränkungen – strikt einhalten: ${restrictionList}.
+
+Antworte NUR mit gültigem JSON, ohne Markdown-Backticks oder Erklärungen. Format:
+{
+  "meals": [
+    {
+      "name": "Gerichtname",
+      "fish": false,
+      "protein": 35,
+      "kcal": 520,
+      "ingredients": [{"name": "Linsen", "amount": "200g", "category": "Hülsenfrüchte"}],
+      "steps": ["Schritt 1", "Schritt 2", "Schritt 3"]
+    }
+  ],
+  "shopping": {
+    "Gemüse": [{"name": "Brokkoli", "amount": "500g"}],
+    "Hülsenfrüchte": [{"name": "Linsen", "amount": "400g"}],
+    "Fisch & Meeresfrüchte": [],
+    "Milchprodukte": [],
+    "Getreide & Beilagen": [],
+    "Gewürze & Sonstiges": []
+  }
+}`;
+
+    const res = await fetch(ANTHROPIC_API, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 3000,
+        messages: [{role: "user", content: prompt}]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === "text")?.text || "";
+    const clean = text.replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(clean);
+
+    state.meals = parsed.meals;
+    state.shopping = parsed.shopping;
+    state.checkedItems = [];
+    state.weekLabel = getWeekLabel();
+    document.getElementById("weekBadge").textContent = state.weekLabel;
+    save();
+
+    document.getElementById("loadingMsg").classList.add("hidden");
+    renderMeals();
+  } catch(err) {
+    document.getElementById("loadingMsg").innerHTML = `<div style="color:#ef4444">Fehler beim Generieren. Bitte erneut versuchen.</div>`;
+    console.error(err);
+  }
+}
+
+// ---- RECIPE MODAL ----
+function showRecipe(i) {
+  const m = state.meals[i];
+  if (!m) return;
+  document.getElementById("modalBody").innerHTML = `
+    <h2>${m.name}</h2>
+    <div class="meal-meta" style="margin-bottom:16px">
+      ${m.fish ? '<span class="tag fish">🐟 Fisch</span>' : '<span class="tag">🌿 Vegetarisch</span>'}
+      <span class="tag protein">💪 ~${m.protein}g Protein</span>
+      <span class="tag">🔥 ${m.kcal} kcal</span>
+    </div>
+    <div class="recipe-section">
+      <h4>Zutaten (1 Person)</h4>
+      <ul>${m.ingredients.map(ing => `<li>${ing.name} — <strong>${ing.amount}</strong></li>`).join('')}</ul>
+    </div>
+    <div class="recipe-section recipe-steps">
+      <h4>Zubereitung</h4>
+      <ol>${m.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    </div>
+  `;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+function closeModal() { document.getElementById("modalOverlay").classList.remove("open"); }
+
+// ---- SHOPPING LIST ----
+function renderShopping() {
+  const container = document.getElementById("shoppingList");
+  if (!state.shopping || !Object.keys(state.shopping).length) {
+    container.innerHTML = `<p style="color:var(--muted);text-align:center;padding:32px">Erstelle zuerst deinen Wochenplan.</p>`;
+    return;
+  }
+
+  let html = '';
+  for (const [cat, items] of Object.entries(state.shopping)) {
+    const validItems = items.filter(item => item && item.name);
+    if (!validItems.length) continue;
+    html += `<div class="shop-section"><h3><span class="icon">${catIcon(cat)}</span>${cat}</h3><div class="shop-items">`;
+    validItems.forEach(item => {
+      const key = item.name.toLowerCase();
+      const checked = state.checkedItems.includes(key);
+      const inPantry = state.pantry.some(p => p.toLowerCase().includes(key) || key.includes(p.toLowerCase()));
+      html += `
+        <div class="shop-item ${checked?'checked':''} ${inPantry?'have':''}" onclick="toggleItem('${key.replace(/'/g,"\\'")}')">
+          <div class="checkbox"></div>
+          <span class="item-name">${item.name}</span>
+          <span class="item-qty">${item.amount}</span>
+          ${inPantry ? '<span class="at-home">✓ Vorrat</span>' : ''}
+        </div>`;
+    });
+    html += `</div></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function catIcon(cat) {
+  const map = {Gemüse:'🥦',Obst:'🍋','Fisch & Meeresfrüchte':'🐟',Milchprodukte:'🥛','Hülsenfrüchte':'🫘','Getreide & Beilagen':'🌾','Gewürze & Sonstiges':'🧂'};
+  return map[cat] || '🛒';
+}
+
+function toggleItem(key) {
+  const idx = state.checkedItems.indexOf(key);
+  if (idx >= 0) state.checkedItems.splice(idx, 1);
+  else state.checkedItems.push(key);
+  save();
+  renderShopping();
+}
+
+function clearChecked() {
+  state.checkedItems = [];
+  save();
+  renderShopping();
+}
+
+// ---- PANTRY ----
+function renderPantry() {
+  const grid = document.getElementById("pantryGrid");
+  grid.innerHTML = state.pantry.map((p, i) => `
+    <div class="pantry-item active">
+      ${p}
+      <span class="remove" onclick="removePantry(${i})">×</span>
+    </div>
+  `).join('');
+
+  // Exclusions
+  const excGrid = document.getElementById("exclusionGrid");
+  if (excGrid) excGrid.innerHTML = (state.exclusions||[]).map((e, i) => `
+    <div class="pantry-item" style="border-color:#fca5a5;background:#fff1f2;color:#991b1b">
+      ❌ ${e}
+      <span class="remove" onclick="removeExclusion(${i})">×</span>
+    </div>
+  `).join('');
+
+  // Restrictions
+  const resGrid = document.getElementById("restrictionGrid");
+  if (resGrid) resGrid.innerHTML = (state.restrictions||[]).map((r, i) => `
+    <div class="pantry-item" style="border-color:#fcd34d;background:#fffbeb;color:#92400e">
+      ⚠️ ${r}
+      <span class="remove" onclick="removeRestriction(${i})">×</span>
+    </div>
+  `).join('');
+}
+
+function addPantry() {
+  const input = document.getElementById("pantryInput");
+  const val = input.value.trim();
+  if (!val) return;
+  if (!state.pantry.includes(val)) {
+    state.pantry.push(val);
+    save();
+    renderPantry();
+  }
+  input.value = "";
+}
+
+function removePantry(i) {
+  state.pantry.splice(i, 1);
+  save();
+  renderPantry();
+}
+
+function addExclusion() {
+  const input = document.getElementById("exclusionInput");
+  const val = input.value.trim();
+  if (!val) return;
+  if (!state.exclusions) state.exclusions = [];
+  if (!state.exclusions.includes(val)) {
+    state.exclusions.push(val);
+    save();
+    renderPantry();
+  }
+  input.value = "";
+}
+function removeExclusion(i) {
+  state.exclusions.splice(i, 1);
+  save();
+  renderPantry();
+}
+
+function addRestriction() {
+  const input = document.getElementById("restrictionInput");
+  const val = input.value.trim();
+  if (!val) return;
+  if (!state.restrictions) state.restrictions = [];
+  if (!state.restrictions.includes(val)) {
+    state.restrictions.push(val);
+    save();
+    renderPantry();
+  }
+  input.value = "";
+}
+function removeRestriction(i) {
+  state.restrictions.splice(i, 1);
+  save();
+  renderPantry();
+}
+
+// ---- SHARE ----
+function shareAll() {
+  const data = {meals: state.meals, shopping: state.shopping, weekLabel: state.weekLabel};
+  const encoded = btoa(encodeURIComponent(JSON.stringify(data)));
+  const url = window.location.href.split('?')[0] + '?plan=' + encoded;
+  document.getElementById("shareBar").style.display = "flex";
+  document.getElementById("shareUrl").textContent = url;
+  document.getElementById("shareBar").scrollIntoView({behavior:'smooth'});
+}
+
+function copyLink() {
+  const url = document.getElementById("shareUrl").textContent;
+  navigator.clipboard.writeText(url).then(() => {
+    const msg = document.getElementById("copiedMsg");
+    msg.style.display = "block";
+    setTimeout(() => msg.style.display = "none", 2000);
+  });
+}
+
+// Load shared plan from URL
+function loadFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const plan = params.get('plan');
+  if (plan) {
+    try {
+      const data = JSON.parse(decodeURIComponent(atob(plan)));
+      state.meals = data.meals || [];
+      state.shopping = data.shopping || {};
+      state.weekLabel = data.weekLabel || getWeekLabel();
+      document.getElementById("weekBadge").textContent = state.weekLabel;
+      save();
+    } catch(e) {}
+  }
+}
+
+// Init
+loadFromUrl();
+if (state.meals.length) renderMeals();
+else {
+  document.getElementById("mealsGrid").innerHTML = `
+    <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">
+      <div style="font-size:2.5rem;margin-bottom:12px">🥦</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:8px">Bereit für deine erste Woche?</div>
+      <div style="font-size:0.88rem">Klicke auf „Neue Woche generieren" um loszulegen.</div>
+    </div>`;
+}
+
+// Friday reminder check
+const today = new Date();
+if (today.getDay() === 5) { // Friday
+  const lastGen = state.weekLabel;
+  const currentKW = getWeekLabel();
+  if (lastGen !== currentKW) {
+    setTimeout(() => {
+      if (confirm("🌿 Es ist Freitag! Möchtest du den Wochenplan für nächste Woche generieren?")) {
+        generateWeek();
+      }
+    }, 800);
+  }
+}
+</script>
+</body>
+</html>
